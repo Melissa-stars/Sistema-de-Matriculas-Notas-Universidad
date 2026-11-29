@@ -1,0 +1,24 @@
+﻿codigo_curso,nombre_curso,creditos,ciclo,facultad,docente,prerequisito
+AE101,Introducción a la Administración,3,1,Facultad de Administración y Negocios,Mg. Alberto Rivas,
+CF101,Contabilidad General,4,1,Facultad de Administración y Negocios,CPC. Marco Dávila,
+AE201,Economía General y Mercados,4,2,Facultad de Administración y Negocios,Dr. Julio Ugarte,AE101
+CF201,Legislación Tributaria (SUNAT),4,2,Facultad de Administración y Negocios,CPC. Diana Robles,CF101
+AE301,Finanzas Corporativas,4,3,Facultad de Administración y Negocios,Mg. Carmen Bellido,AE201
+CF301,Auditoría Financiera,3,3,Facultad de Administración y Negocios,Mg. Óscar Alarcón,CF201
+DE101,Derecho Constitucional Peruano,4,1,Facultad de Derecho y Ciencias Humanas,Dr. Ernesto Landa,
+EG101,Comprensión y Redacción de Textos I,3,1,Facultad de Derecho y Ciencias Humanas,Mg. Teresa Quispe,
+PS101,Introducción a la Psicología,4,1,Facultad de Derecho y Ciencias Humanas,Mg. Verónica Tapia,
+DE201,Derecho Civil: Acto Jurídico y Obligaciones,4,2,Facultad de Derecho y Ciencias Humanas,Dra. Lucía Paredes,DE101
+EG102,Ciudadanía y Reflexión Ética,2,2,Facultad de Derecho y Ciencias Humanas,Mg. Fernando Prado,
+PS201,Pruebas Psicológicas y Psicometría,4,2,Facultad de Derecho y Ciencias Humanas,Dra. Mónica Salas,PS101
+DE301,Derecho Procesal Penal,3,3,Facultad de Derecho y Ciencias Humanas,Dr. César San Martín,DE201
+PS301,Psicología Organizacional,3,3,Facultad de Derecho y Ciencias Humanas,Mg. Raúl Cordero,PS101
+II101,Cálculo Aplicado a la Ingeniería,5,1,Facultad de Ingeniería,Dr. Luis Arévalo,
+IS101,Taller de Programación,4,1,Facultad de Ingeniería,Mg. Carlos Peña,
+II201,Estadística Descriptiva y Probabilidades,4,2,Facultad de Ingeniería,Mg. Patricia Solís,II101
+IS201,Algoritmos y Estructuras de Datos,4,2,Facultad de Ingeniería,Dr. Jorge Luján,IS101
+II301,Investigación Operativa,4,3,Facultad de Ingeniería,Mg. Héctor Zambrano,II201
+IS301,Base de Datos,4,3,Facultad de Ingeniería,Mg. Rosa Valdivia,IS201
+II401,Gestión de la Calidad,3,4,Facultad de Ingeniería,Mg. Silvia Mendoza,II301
+IS401,Curso Integrador I: Sistemas - Software,4,4,Facultad de Ingeniería,Dr. Miguel Cáceres,IS301
+IS501,Programación Multiparadigma y Ciencia de Datos,3,5,Facultad de Ingeniería,Mg. Elena Morales,IS301

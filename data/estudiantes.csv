@@ -1,0 +1,37 @@
+﻿codigo_estudiante,dni,nombres,apellidos,carrera,facultad,ciclo,sede,correo,estado
+U24201001,72458190,Valeria Sofía,Quispe Mamani,Ingeniería de Sistemas e Informática,Facultad de Ingeniería,5,Lima Centro,u24201001@utp.edu.pe,Activo
+U24201002,71893422,Mateo Alejandro,Flores Chávez,Ingeniería de Sistemas e Informática,Facultad de Ingeniería,5,Lima Norte,u24201002@utp.edu.pe,Activo
+U24201003,73910456,Camila Lucía,Mendoza Rojas,Ingeniería de Sistemas e Informática,Facultad de Ingeniería,4,Arequipa,u24201003@utp.edu.pe,Activo
+U24201004,70451983,Sebastián Diego,Huamán Paredes,Ingeniería de Sistemas e Informática,Facultad de Ingeniería,6,Huancayo,u24201004@utp.edu.pe,Activo
+U24201005,74582011,Luciana Beatriz,Espinoza Salazar,Ingeniería de Sistemas e Informática,Facultad de Ingeniería,3,Trujillo,u24201005@utp.edu.pe,Activo
+U24201006,72109487,Thiago Gabriel,Castillo Vargas,Ingeniería de Sistemas e Informática,Facultad de Ingeniería,5,Piura,u24201006@utp.edu.pe,Activo
+U24201007,75623194,Mariana Fernanda,Gutiérrez Torres,Ingeniería Industrial,Facultad de Ingeniería,6,Lima Sur,u24201007@utp.edu.pe,Activo
+U24201008,71284930,Joaquín Andrés,Ramos Medina,Ingeniería Industrial,Facultad de Ingeniería,4,Arequipa,u24201008@utp.edu.pe,Activo
+U24201009,73490128,Antonella Ximena,Díaz Morales,Ingeniería Industrial,Facultad de Ingeniería,5,Trujillo,u24201009@utp.edu.pe,Activo
+U24201010,70983412,Rodrigo Alonso,Herrera Campos,Ingeniería Industrial,Facultad de Ingeniería,3,Lima Este - SJL,u24201010@utp.edu.pe,Activo
+U24201011,74129850,Gabriela Paola,Cárdenas Silva,Ingeniería Industrial,Facultad de Ingeniería,7,Chiclayo,u24201011@utp.edu.pe,Activo
+U24201012,72845109,Bruno Eduardo,Delgado Ortiz,Ingeniería Industrial,Facultad de Ingeniería,5,Piura,u24201012@utp.edu.pe,Activo
+U24201013,76012938,Sofía Alejandra,Vásquez León,Administración de Empresas,Facultad de Administración y Negocios,4,Lima Centro,u24201013@utp.edu.pe,Activo
+U24201014,71564829,Nicolás Renzo,Romero Aguilar,Administración de Empresas,Facultad de Administración y Negocios,6,Arequipa,u24201014@utp.edu.pe,Activo
+U24201015,73829104,Ariana Milagros,Navarro Peña,Administración de Empresas,Facultad de Administración y Negocios,3,Lima Norte,u24201015@utp.edu.pe,Activo
+U24201016,70291847,Fabrizio Martín,Sánchez Cruz,Administración de Empresas,Facultad de Administración y Negocios,5,Trujillo,u24201016@utp.edu.pe,Activo
+U24201017,74910283,Daniela Celeste,Poma Vilca,Administración de Empresas,Facultad de Administración y Negocios,4,Huancayo,u24201017@utp.edu.pe,Activo
+U24201018,72348910,Leonardo Jesús,Lozano Ríos,Administración de Empresas,Facultad de Administración y Negocios,6,Chiclayo,u24201018@utp.edu.pe,Activo
+U24201019,75102948,Fiorella Estefanía,Alvarado Núñez,Contabilidad,Facultad de Administración y Negocios,5,Lima Centro,u24201019@utp.edu.pe,Activo
+U24201020,71928374,Cristian Omar,Córdova Reyes,Contabilidad,Facultad de Administración y Negocios,4,Arequipa,u24201020@utp.edu.pe,Activo
+U24201021,73049581,Andrea Katherine,Vega Montoya,Contabilidad,Facultad de Administración y Negocios,6,Trujillo,u24201021@utp.edu.pe,Activo
+U24201022,70837462,Mauricio Piero,Palomino Soto,Contabilidad,Facultad de Administración y Negocios,3,Lima Sur,u24201022@utp.edu.pe,Activo
+U24201023,74628193,Claudia Patricia,Ticona Apaza,Contabilidad,Facultad de Administración y Negocios,5,Ica,u24201023@utp.edu.pe,Activo
+U24201024,72519084,Gianfranco Luis,Bautista Pérez,Contabilidad,Facultad de Administración y Negocios,7,Piura,u24201024@utp.edu.pe,Activo
+U25201025,75839201,Jimena Alessandra,Chávez Benites,Derecho,Facultad de Derecho y Ciencias Humanas,4,Lima Centro,u25201025@utp.edu.pe,Activo
+U25201026,71402938,Alejandro César,Morales Guevara,Derecho,Facultad de Derecho y Ciencias Humanas,6,Arequipa,u25201026@utp.edu.pe,Activo
+U25201027,73619284,Kiara Nicole,Zavala Contreras,Derecho,Facultad de Derecho y Ciencias Humanas,5,Lima Norte,u25201027@utp.edu.pe,Activo
+U25201028,70192837,Esteban Daniel,Cabrera Luna,Derecho,Facultad de Derecho y Ciencias Humanas,3,Chimbote,u25201028@utp.edu.pe,Activo
+U25201029,74391028,Brenda Carolina,Condori Quispe,Derecho,Facultad de Derecho y Ciencias Humanas,5,Huancayo,u25201029@utp.edu.pe,Activo
+U25201030,72910483,Adrián Fernando,Meza Carranza,Derecho,Facultad de Derecho y Ciencias Humanas,4,Chiclayo,u25201030@utp.edu.pe,Activo
+U25201031,75492018,Micaela Romina,Villanueva Prado,Psicología,Facultad de Derecho y Ciencias Humanas,5,Lima Sur,u25201031@utp.edu.pe,Activo
+U25201032,71728394,Emilio Arturo,Ortega Palacios,Psicología,Facultad de Derecho y Ciencias Humanas,4,Arequipa,u25201032@utp.edu.pe,Activo
+U25201033,73284910,Natalia Isabel,Gamarra Flores,Psicología,Facultad de Derecho y Ciencias Humanas,6,Lima Este - SJL,u25201033@utp.edu.pe,Activo
+U25201034,70649281,Kevin Alexis,Yupanqui Huanca,Psicología,Facultad de Derecho y Ciencias Humanas,3,Ica,u25201034@utp.edu.pe,Activo
+U25201035,74820193,Alessia Renata,Serrano Bazán,Psicología,Facultad de Derecho y Ciencias Humanas,5,Trujillo,u25201035@utp.edu.pe,Activo
+U25201036,72048195,Diego Marcelo,Paredes Quiroz,Psicología,Facultad de Derecho y Ciencias Humanas,4,Chimbote,u25201036@utp.edu.pe,Activo
