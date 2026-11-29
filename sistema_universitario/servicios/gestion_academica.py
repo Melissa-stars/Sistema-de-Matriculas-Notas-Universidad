@@ -388,3 +388,28 @@ class SistemaAcademico:
             self._matriculas.values(),
             self._cursos,
         )
+
+    def evaluar_reglas_estudiante(
+        self, codigo_estudiante: str, periodo: str = PERIODO_ACTUAL
+    ) -> dict[str, Any]:
+        """Ejecuta el motor de inferencia lógico sobre las reglas reglamentarias UTP."""
+        from sistema_universitario.logica.reglas_academicas import (
+            evaluar_situacion_logica_estudiante,
+        )
+
+        if not self.obtener_estudiante(codigo_estudiante):
+            raise ValueError(f"Estudiante '{codigo_estudiante}' no encontrado.")
+        return evaluar_situacion_logica_estudiante(self, codigo_estudiante, periodo=periodo)
+
+    def obtener_cadena_prerequisitos(self, codigo_curso: str) -> list[Curso]:
+        """Deduce mediante clausura transitiva (paradigma lógico) todos los prerequisitos de un curso."""
+        from sistema_universitario.logica.reglas_academicas import construir_base_academica
+
+        cod = codigo_curso.strip().upper()
+        if cod not in self._cursos:
+            raise ValueError(f"Curso '{codigo_curso}' no encontrado en el catálogo.")
+
+        bc = construir_base_academica(self)
+        codigos_prereq = [p for _, p in bc.consultar("requiere", cod, None)]
+        cursos_prereq = [self._cursos[p] for p in codigos_prereq if p in self._cursos]
+        return ordenar_por(lambda c: (c.ciclo, c.codigo))(cursos_prereq)

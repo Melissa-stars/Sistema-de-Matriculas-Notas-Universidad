@@ -24,15 +24,17 @@ Sistema de consola en **Python** diseñado como un **Portal del Estudiante (`UTP
 
 ## Arquitectura y Enfoque Técnico
 
-- **Multiparadigma (POO + Programación Funcional):**
+- **Multiparadigma (POO + Programación Funcional + Programación Lógica):**
   - **POO:** clase abstracta `Persona(ABC)`, herencia `Estudiante(Persona)` con encapsulación y validación de DNI, fachada `SistemaAcademico` y persistencia `RepositorioCSV`.
   - **Funcional:** modelos inmutables (`@dataclass(frozen=True)` en `Curso`, `Evaluacion` y `Matricula`), funciones puras, closures (`crear_calculador_ponderado`), composición/tuberías (`componer`, `tuberia`), `map`, `filter`, `functools.reduce` y `functools.partial`.
+  - **Lógico:** base de hechos (`Hecho`), consultas declarativas con comodines, reglas reglamentarias UTP (`ReglaLogica`) y motor de inferencia con encadenamiento hacia adelante (*Forward Chaining*) en `sistema_universitario/logica/` para deducir cadenas transitivas de prerequisitos, condición de alumno regular, elegibilidad a Beca de Excelencia, Cuadro de Honor, derecho a sustitutorio y alertas SAE.
 - **Análisis y Limpieza de Datos (`pandas` y `numpy`):** pipeline auditado de depuración (`drop_duplicates`, `np.clip`, imputación por mediana de curso, `np.where`, `np.select`, `pd.cut`, `z_score`), estadísticas descriptivas (`np.mean`, `np.median`, `np.std`, `np.percentile`, `np.histogram`), `groupby` y correlaciones (`corr`).
 
 ```text
 Sistema-de-Matriculas-Notas-Universidad/
 ├── main.py                              # Punto de entrada del sistema
 ├── requirements.txt                     # Librerías necesarias (pandas, numpy, rich)
+├── GUIA_EQUIPO.md                       # Guía de reglas y colaboración para el equipo
 ├── data/                                # Base de datos CSV (36+ estudiantes, 23+ cursos, 180+ matrículas)
 │   ├── estudiantes.csv
 │   ├── cursos.csv
@@ -43,6 +45,7 @@ Sistema-de-Matriculas-Notas-Universidad/
 │   ├── config.py                        # Reglas oficiales UTP y constantes
 │   ├── modelos/                         # Persona, Estudiante, Curso, Evaluacion, Matricula
 │   ├── funcional/                       # Reglas UTP puras, HOF, closures, pipelines y simulador
+│   ├── logica/                          # Base de hechos, reglas declarativas y motor de inferencia
 │   ├── servicios/                       # RepositorioCSV y SistemaAcademico
 │   ├── analisis/                        # Limpieza y estadísticas con pandas y numpy
 │   └── interfaz/                        # Menús y componentes visuales en consola (rich)
@@ -150,6 +153,7 @@ Para comprobar que toda la instalación, cálculos y análisis funcionan correct
 ---
 
 ### Nota para trabajo en equipo (Git)
+- **Guía para integrantes del equipo:** si vas a agregar funciones, editar módulos o colaborar en el proyecto, lee primero [`GUIA_EQUIPO.md`](GUIA_EQUIPO.md) (explica cómo funciona cada capa, qué no se debe tocar y el checklist antes de hacer `git push`).
 - **No subir la carpeta `.venv/`** al repositorio (ya está excluida en `.gitignore`); cada integrante debe crear su propio entorno virtual ejecutando los pasos de arriba.
 - Si borran o no descargan los archivos de `data/`, el sistema los regenera automáticamente al ejecutar `main.py`.
 - **Códigos UTP de ejemplo para probar al iniciar:** `U24201001` (Quinto Superior) o `U25201028` (alerta SAE / sustitutorio). También puedes consultar todos los códigos desde la opción **2. Directorio de Estudiantes** o registrar uno nuevo en la opción **3**.

@@ -174,6 +174,36 @@ class TestSistemaUniversitarioUTP(unittest.TestCase):
             self.assertTrue(comp["tiene_notas"])
             self.assertIsNotNone(comp["puesto_carrera"])
 
+    def test_motor_inferencia_paradigma_logico_utp(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = RepositorioCSV(
+                ruta_estudiantes=base / "estudiantes.csv",
+                ruta_cursos=base / "cursos.csv",
+                ruta_matriculas=base / "matriculas.csv",
+                ruta_matriculas_raw=base / "matriculas_raw.csv",
+            )
+            sistema = SistemaAcademico(repositorio=repo)
+
+            # 1. Verificar clausura transitiva de prerequisitos (IS401 -> IS301 -> IS201 -> IS101)
+            cadena = sistema.obtener_cadena_prerequisitos("IS401")
+            codigos = [c.codigo for c in cadena]
+            self.assertEqual(codigos, ["IS101", "IS201", "IS301"])
+
+            # 2. Estudiante destacado (U24201001): debe inferir Alumno Regular, Cuadro de Honor y Beca
+            eval_top = sistema.evaluar_reglas_estudiante("U24201001")
+            predicados_top = {d["predicado"] for d in eval_top["dictamenes"]}
+            self.assertIn("alumno_regular", predicados_top)
+            self.assertIn("cuadro_honor_utp", predicados_top)
+            self.assertIn("elegible_beca_excelencia", predicados_top)
+            self.assertNotIn("requiere_tutoria_sae", predicados_top)
+
+            # 3. Estudiante con bajo rendimiento (U25201028): debe inferir Alerta SAE
+            eval_riesgo = sistema.evaluar_reglas_estudiante("U25201028")
+            predicados_riesgo = {d["predicado"] for d in eval_riesgo["dictamenes"]}
+            self.assertIn("requiere_tutoria_sae", predicados_riesgo)
+            self.assertNotIn("elegible_beca_excelencia", predicados_riesgo)
+
 
 if __name__ == "__main__":
     unittest.main()

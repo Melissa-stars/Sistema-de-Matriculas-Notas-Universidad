@@ -362,12 +362,13 @@ class MenuConsola:
                     ("3", "Registrar un curso nuevo", "Agregar una asignatura propia al catálogo y matricularse en ella"),
                     ("4", "Retirar una asignatura", "Registrar retiro oficial de curso en el periodo actual"),
                     ("5", "Consultar plan de estudios UTP", "Explorar asignaturas, créditos, docentes y prerequisitos"),
+                    ("6", "Consultar prerequisitos de un curso", "Ver la ruta completa de prerequisitos exigidos por la malla UTP"),
                     ("0", "Volver al Menú Principal", "Regresar al menú del estudiante"),
                 ],
             )
             op = Prompt.ask(
                 "\n[bold bright_yellow]➤ Opción[/bold bright_yellow]",
-                choices=["0", "1", "2", "3", "4", "5"],
+                choices=["0", "1", "2", "3", "4", "5", "6"],
                 default="1",
             )
             if op == "0":
@@ -382,6 +383,8 @@ class MenuConsola:
                 self._retirar_curso_estudiante_ui()
             elif op == "5":
                 self._vista_plan_estudios()
+            elif op == "6":
+                self._vista_cadena_prerequisitos()
 
     def _vista_mis_cursos(self) -> None:
         assert self.estudiante_actual is not None
@@ -451,6 +454,8 @@ class MenuConsola:
         disponibles_fac = [c for c in disponibles if c.facultad == est.facultad]
         otros = [c for c in disponibles if c.facultad != est.facultad]
         ordenados = disponibles_fac + otros
+        evaluacion_logica = self.sistema.evaluar_reglas_estudiante(est.codigo, periodo=PERIODO_ACTUAL)
+        bloqueados = evaluacion_logica["cursos_bloqueados"]
 
         limpiar_pantalla()
         mostrar_titulo_seccion(
@@ -470,11 +475,16 @@ class MenuConsola:
                 ("Cr.", "center", "yellow"),
                 ("Ciclo", "center", "white"),
                 ("Facultad", "left", "dim"),
-                ("Prereq.", "center", "magenta"),
+                ("Habilitación / Prerequisito", "left", "white"),
             ],
         )
         for c in ordenados:
-            tabla.add_row(c.codigo, c.nombre, str(c.creditos), c.ciclo_romano, c.facultad, c.prerequisito or "-")
+            if c.codigo in bloqueados:
+                faltante = bloqueados[c.codigo]["prerequisito_directo"]
+                estado_hab = f"[yellow]Requiere aprobar {faltante}[/yellow]"
+            else:
+                estado_hab = "[bold green]✔ Habilitado[/bold green]"
+            tabla.add_row(c.codigo, c.nombre, str(c.creditos), c.ciclo_romano, c.facultad, estado_hab)
         console.print(tabla)
 
         cod_curso = Prompt.ask(
@@ -611,6 +621,44 @@ class MenuConsola:
                 c.prerequisito or "-",
             )
         console.print(tabla)
+        pausar()
+
+    def _vista_cadena_prerequisitos(self) -> None:
+        limpiar_pantalla()
+        mostrar_titulo_seccion(
+            "RUTA DE PREREQUISITOS DE LA MALLA UTP",
+            "Consulta la secuencia completa de asignaturas previas exigidas para un curso",
+        )
+        cod = Prompt.ask("[bold cyan]Ingrese código del curso (ej. IS401, II401, CF301)[/bold cyan]").strip()
+        if not cod:
+            return
+        try:
+            curso = self.sistema.obtener_curso(cod)
+            assert curso is not None
+            cadena = self.sistema.obtener_cadena_prerequisitos(cod)
+            if not cadena:
+                mostrar_exito(
+                    f"La asignatura [bold cyan]{curso.codigo} - {curso.nombre}[/bold cyan] "
+                    "no tiene prerequisitos previos. Puedes matricularla directamente."
+                )
+            else:
+                tabla = crear_tabla_estandar(
+                    f"Cadena de Prerequisitos para {curso.codigo} — {curso.nombre}",
+                    [
+                        ("Orden", "center", "bold yellow"),
+                        ("Código", "center", "bold cyan"),
+                        ("Asignatura Requerida", "left", "white"),
+                        ("Ciclo", "center", "white"),
+                        ("Créditos", "center", "yellow"),
+                    ],
+                )
+                for idx, req in enumerate(cadena, start=1):
+                    tabla.add_row(str(idx), req.codigo, req.nombre, req.ciclo_romano, str(req.creditos))
+                console.print(tabla)
+                ruta_txt = " → ".join(c.codigo for c in cadena) + f" → [bold green]{curso.codigo}[/bold green]"
+                mostrar_info("Secuencia Curricular Sugerida", ruta_txt)
+        except ValueError as err:
+            mostrar_error(str(err))
         pausar()
 
     # ==================== 2. MIS NOTAS Y EVALUACIONES ====================
@@ -1016,12 +1064,46 @@ class MenuConsola:
         est = self.estudiante_actual
         comp = analizador.resumen_comparativo_estudiante(est.codigo)
         boleta = self.sistema.obtener_boleta_estudiante(est.codigo, periodo=PERIODO_ACTUAL)
+        eval_logica = self.sistema.evaluar_reglas_estudiante(est.codigo, periodo=PERIODO_ACTUAL)
 
         limpiar_pantalla()
         mostrar_titulo_seccion(
-            "DIAGNÓSTICO PREVENTIVO — SERVICIO DE ATENCIÓN AL ESTUDIANTE (SAE)",
-            f"Evaluación de situación académica para {est.nombre_completo}",
+            "DIAGNÓSTICO PREVENTIVO Y DICTÁMENES REGLAMENTARIOS UTP (SAE)",
+            f"Evaluación integral de situación académica para {est.nombre_completo}",
         )
+
+        # Tabla formal de dictámenes deducidos por las reglas reglamentarias UTP
+        if eval_logica["dictamenes"]:
+            t_dict = crear_tabla_estandar(
+                "Dictámenes Académicos Vigentes (Reglamento de Pregrado UTP)",
+                [
+                    ("Dictamen / Beneficio", "left", "bold cyan"),
+                    ("Sustento Reglamentario", "left", "white"),
+                ],
+            )
+            for d in eval_logica["dictamenes"]:
+                estilo_tit = (
+                    f"[bold red]▲ {d['titulo']}[/bold red]"
+                    if d["predicado"] in {"requiere_tutoria_sae", "carga_minima"}
+                    else f"[bold green]✔ {d['titulo']}[/bold green]"
+                )
+                t_dict.add_row(estilo_tit, d["justificacion"])
+            console.print(t_dict)
+            console.print()
+
+        if eval_logica["sustitutorios"]:
+            t_sust = crear_tabla_estandar(
+                "Cursos con Derecho a Examen Sustitutorio",
+                [
+                    ("Código", "center", "bold yellow"),
+                    ("Asignatura", "left", "white"),
+                    ("Motivo", "left", "dim"),
+                ],
+            )
+            for s in eval_logica["sustitutorios"]:
+                t_sust.add_row(s["codigo_curso"], s["nombre_curso"], s["justificacion"])
+            console.print(t_sust)
+            console.print()
 
         cursos_riesgo = [c for c in boleta["cursos"] if c["condicion"] == "Desaprobado"]
         if not comp["en_riesgo"] and not cursos_riesgo:
