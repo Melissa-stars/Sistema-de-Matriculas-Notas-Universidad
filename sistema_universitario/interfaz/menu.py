@@ -14,6 +14,7 @@ from sistema_universitario.config import (
     ARCHIVO_MATRICULAS_RAW,
     CARRERA_A_FACULTAD,
     COSTO_POR_CREDITO_SOLES,
+    CURSOS_POR_CARRERA,
     MAX_CREDITOS_CICLO,
     MIN_CREDITOS_CICLO,
     MONEDA,
@@ -69,6 +70,37 @@ class MenuConsola:
         )
 
     @staticmethod
+    def _pedir_texto(mensaje: str, *, obligatorio: bool = True, defecto: str | None = None) -> str:
+        """Solicita texto limpio y vuelve a preguntar si falta un dato requerido."""
+        while True:
+            opciones_prompt = {"default": defecto} if defecto is not None else {}
+            if not obligatorio and defecto is None:
+                opciones_prompt["default"] = ""
+            valor = Prompt.ask(f"[bold cyan]{mensaje}[/bold cyan]", **opciones_prompt)
+            limpio = " ".join(valor.strip().split())
+            if limpio or not obligatorio:
+                return limpio
+            mostrar_error("Este dato es obligatorio. Escriba un valor para continuar.")
+
+    @classmethod
+    def _pedir_dni(cls, mensaje: str = "DNI (8 dígitos)", defecto: str | None = None) -> str:
+        while True:
+            dni = cls._pedir_texto(mensaje, defecto=defecto)
+            if dni.isdigit() and len(dni) == 8:
+                return dni
+            mostrar_error("El DNI debe contener exactamente 8 dígitos, sin espacios ni guiones.")
+
+    @classmethod
+    def _pedir_identificador(cls, mensaje: str = "Código UTP o DNI") -> str:
+        while True:
+            identificador = cls._pedir_texto(mensaje).upper()
+            if (identificador.startswith("U") and len(identificador) >= 6) or (
+                identificador.isdigit() and len(identificador) == 8
+            ):
+                return identificador
+            mostrar_error("Ingrese un código UTP válido (ej. U24201001) o un DNI de 8 dígitos.")
+
+    @staticmethod
     def _pedir_entero(mensaje: str, minimo: int, maximo: int, defecto: int | None = None) -> int:
         while True:
             valor_str = Prompt.ask(
@@ -111,6 +143,8 @@ class MenuConsola:
 
     @staticmethod
     def _elegir_de_lista(titulo: str, opciones: list[str]) -> str:
+        if not opciones:
+            raise ValueError("No hay opciones disponibles para mostrar.")
         tabla = Table(box=box.SIMPLE, show_header=False, padding=(0, 2))
         tabla.add_column("#", style="bold yellow", width=4)
         tabla.add_column("Opción", style="white")
@@ -177,9 +211,7 @@ class MenuConsola:
             "INICIO DE SESIÓN DEL ESTUDIANTE",
             "Ingrese su Código UTP (ej. U24201001) o su DNI (8 dígitos)",
         )
-        identificador = Prompt.ask("[bold cyan]Código UTP o DNI[/bold cyan]").strip()
-        if not identificador:
-            return
+        identificador = self._pedir_identificador()
 
         est = self.sistema.obtener_estudiante(identificador)
         if est is None:
@@ -256,9 +288,9 @@ class MenuConsola:
             "Complete sus datos personales y académicos para generar su código UTP",
         )
         try:
-            dni = Prompt.ask("[bold cyan]DNI (8 dígitos)[/bold cyan]").strip()
-            nombres = Prompt.ask("[bold cyan]Nombres[/bold cyan]").strip()
-            apellidos = Prompt.ask("[bold cyan]Apellidos[/bold cyan]").strip()
+            dni = self._pedir_dni()
+            nombres = self._pedir_texto("Nombres")
+            apellidos = self._pedir_texto("Apellidos")
             carrera = self._elegir_de_lista("Carrera Profesional UTP", list(CARRERA_A_FACULTAD.keys()))
             ciclo = self._pedir_entero("Ciclo académico de ingreso (1 al 10)", 1, 10, defecto=1)
             sede = self._elegir_de_lista("Campus UTP", list(SEDES_PERU))
@@ -359,7 +391,7 @@ class MenuConsola:
                 [
                     ("1", "Ver mis cursos matriculados", f"Resumen de carga académica en {PERIODO_DESCRIPCION}"),
                     ("2", "Matricularme en una asignatura", f"Elegir cursos del catálogo UTP (máx. {MAX_CREDITOS_CICLO} créditos)"),
-                    ("3", "Registrar un curso nuevo", "Agregar una asignatura propia al catálogo y matricularse en ella"),
+                    ("3", "Catálogo de mi carrera", "Elegir cursos de tu carrera hasta el ciclo que cursas"),
                     ("4", "Retirar una asignatura", "Registrar retiro oficial de curso en el periodo actual"),
                     ("5", "Consultar plan de estudios UTP", "Explorar asignaturas, créditos, docentes y prerequisitos"),
                     ("6", "Consultar prerequisitos de un curso", "Ver la ruta completa de prerequisitos exigidos por la malla UTP"),
@@ -509,38 +541,69 @@ class MenuConsola:
     def _registrar_curso_propio_ui(self) -> None:
         assert self.estudiante_actual is not None
         est = self.estudiante_actual
-
         limpiar_pantalla()
         mostrar_titulo_seccion(
-            "REGISTRAR NUEVA ASIGNATURA",
-            f"Agrega un curso de tu malla ({est.facultad}) si no aparece en el catálogo",
+            "CATÁLOGO DE ASIGNATURAS PARA MI CARRERA",
+            f"{est.carrera} • Ciclo actual: {est.ciclo_romano} ({est.ciclo}) • También puedes revisar ciclos anteriores",
         )
-        try:
-            codigo = Prompt.ask("[bold cyan]Código del curso (ej. IS602, MAT101)[/bold cyan]").strip()
-            nombre = Prompt.ask("[bold cyan]Nombre de la asignatura[/bold cyan]").strip()
-            creditos = self._pedir_entero("Número de créditos (1 a 6)", 1, 6, defecto=4)
-            ciclo = self._pedir_entero("Ciclo al que pertenece (1 a 10)", 1, 10, defecto=est.ciclo)
-            docente = Prompt.ask("[bold cyan]Nombre del docente[/bold cyan]", default="Por asignar").strip()
-            prereq = Prompt.ask("[cyan]Código de prerequisito (Enter si no tiene)[/cyan]", default="").strip()
+        codigos = set(CURSOS_POR_CARRERA.get(est.carrera, ()))
+        boleta = self.sistema.obtener_boleta_estudiante(est.codigo, periodo=PERIODO_ACTUAL)
+        activos = {
+            curso["codigo_curso"]
+            for curso in boleta["cursos"]
+            if curso["estado_matricula"] == "Matriculado"
+        }
+        catalogo = sorted(
+            (
+                curso for curso in self.sistema.cursos
+                if curso.codigo in codigos and curso.ciclo <= est.ciclo and curso.codigo not in activos
+            ),
+            key=lambda curso: (curso.ciclo, curso.codigo),
+        )
+        if not catalogo:
+            mostrar_advertencia(
+                "No hay cursos disponibles para tu carrera y ciclo en este momento. "
+                "Puedes consultar el catálogo general o coordinación académica."
+            )
+            pausar()
+            return
 
-            curso = self.sistema.registrar_curso(
-                codigo=codigo,
-                nombre=nombre,
-                creditos=creditos,
-                ciclo=ciclo,
-                facultad=est.facultad,
-                docente=docente,
-                prerequisito=prereq,
+        tabla = crear_tabla_estandar(
+            f"Cursos disponibles • {len(catalogo)} opciones",
+            [
+                ("N°", "center", "bold yellow"),
+                ("Código", "center", "bold cyan"),
+                ("Asignatura", "left", "bold white"),
+                ("Ciclo", "center", "yellow"),
+                ("Créditos", "center", "white"),
+                ("Prerequisito", "center", "dim"),
+            ],
+        )
+        for indice, curso in enumerate(catalogo, start=1):
+            tabla.add_row(
+                str(indice), curso.codigo, curso.nombre, curso.ciclo_romano,
+                str(curso.creditos), curso.prerequisito or "Sin prerequisito",
             )
+        console.print(tabla)
+        console.print("[dim]Elige un número para matricularte o escribe 0 para volver.[/dim]")
+        seleccion = self._pedir_entero("Curso a elegir", 0, len(catalogo), defecto=0)
+        if seleccion == 0:
+            return
+
+        curso = catalogo[seleccion - 1]
+        if not Confirm.ask(
+            f"¿Deseas matricularte en [bold cyan]{curso.codigo} - {curso.nombre}[/bold cyan]?",
+            default=True,
+        ):
+            mostrar_info("Selección cancelada", "No se registró ninguna matrícula.")
+            pausar()
+            return
+        try:
+            matricula = self.sistema.matricular_estudiante(est.codigo, curso.codigo, PERIODO_ACTUAL)
             mostrar_exito(
-                f"Asignatura registrada: [bold cyan]{curso.codigo}[/bold cyan] — "
-                f"[bold white]{curso.nombre}[/bold white] ({curso.creditos} créditos)."
+                f"Matrícula confirmada ({matricula.id_matricula}) en "
+                f"[bold white]{curso.codigo} - {curso.nombre}[/bold white]."
             )
-            if Confirm.ask("¿Desea matricularse en esta asignatura ahora mismo?", default=True):
-                mat = self.sistema.matricular_estudiante(est.codigo, curso.codigo, PERIODO_ACTUAL)
-                mostrar_exito(
-                    f"Matrícula confirmada ({mat.id_matricula}) en [bold white]{curso.nombre}[/bold white]."
-                )
         except ValueError as err:
             mostrar_error(str(err))
         pausar()
@@ -1293,13 +1356,13 @@ class MenuConsola:
 
             try:
                 if op == "1":
-                    nuevo = Prompt.ask("[bold cyan]Nuevos nombres[/bold cyan]", default=est.nombres).strip()
+                    nuevo = self._pedir_texto("Nuevos nombres", defecto=est.nombres)
                     est = self.sistema.actualizar_estudiante(est.codigo, nombres=nuevo)
                 elif op == "2":
-                    nuevo = Prompt.ask("[bold cyan]Nuevos apellidos[/bold cyan]", default=est.apellidos).strip()
+                    nuevo = self._pedir_texto("Nuevos apellidos", defecto=est.apellidos)
                     est = self.sistema.actualizar_estudiante(est.codigo, apellidos=nuevo)
                 elif op == "3":
-                    nuevo = Prompt.ask("[bold cyan]Nuevo DNI (8 dígitos)[/bold cyan]", default=est.dni).strip()
+                    nuevo = self._pedir_dni("Nuevo DNI (8 dígitos)", defecto=est.dni)
                     est = self.sistema.actualizar_estudiante(est.codigo, dni=nuevo)
                 elif op == "4":
                     nueva_carrera = self._elegir_de_lista("Seleccione nueva carrera UTP", list(CARRERA_A_FACULTAD.keys()))

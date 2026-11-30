@@ -32,9 +32,11 @@ def limpiar_pantalla() -> None:
 
 
 def pausar() -> None:
-    """Espera a que el usuario presione Enter para continuar."""
+    """Aclara que Enter continúa y vuelve al flujo anterior."""
     console.print()
-    console.input("[dim]Presione [bold white]ENTER[/bold white] para continuar...[/dim]")
+    console.input(
+        "[dim]Presiona [bold white]ENTER[/bold white] para volver a la pantalla anterior...[/dim]"
+    )
 
 
 def mostrar_banner_acceso(total_estudiantes: int, total_cursos: int) -> None:
@@ -279,6 +281,14 @@ def renderizar_menu_panel(titulo: str, opciones: list[tuple[str, str, str]]) -> 
             padding=(1, 1),
         )
     )
+    opcion_volver = next((opcion for opcion in opciones if opcion[0] == "0"), None)
+    if opcion_volver:
+        etiqueta = opcion_volver[1].lower()
+        if "volver" in etiqueta or "regresar" in etiqueta:
+            ayuda = "[bold yellow]0[/bold yellow] = volver al menú anterior"
+        else:
+            ayuda = "[bold yellow]0[/bold yellow] = salir o cerrar sesión"
+        console.print(f"[dim]Escribe el número de una opción • {ayuda}[/dim]\n")
 
 
 def imprimir_fila_kv(pares: list[tuple[str, Any]], titulo: str) -> None:

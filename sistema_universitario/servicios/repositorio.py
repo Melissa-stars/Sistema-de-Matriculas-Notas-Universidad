@@ -12,6 +12,7 @@ from sistema_universitario.config import (
     ARCHIVO_ESTUDIANTES,
     ARCHIVO_MATRICULAS,
     ARCHIVO_MATRICULAS_RAW,
+    CURSOS_POR_CARRERA,
     DATA_DIR,
     PERIODO_ACTUAL,
     REPORTES_DIR,
@@ -87,16 +88,6 @@ _DATOS_CURSOS_UTP: list[tuple[str, str, int, int, str, str, str]] = [
     ("EG101", "Comprensión y Redacción de Textos I", 3, 1, "Facultad de Derecho y Ciencias Humanas", "Mg. Teresa Quispe", ""),
     ("EG102", "Ciudadanía y Reflexión Ética", 2, 2, "Facultad de Derecho y Ciencias Humanas", "Mg. Fernando Prado", ""),
 ]
-
-_CURSOS_POR_CARRERA: dict[str, list[str]] = {
-    "Ingeniería de Sistemas e Informática": ["IS101", "IS201", "IS301", "IS401", "IS501", "II201", "EG101"],
-    "Ingeniería Industrial": ["II101", "II201", "II301", "II401", "IS101", "AE101", "EG102"],
-    "Administración de Empresas": ["AE101", "AE201", "AE301", "CF101", "II201", "EG101", "EG102"],
-    "Contabilidad": ["CF101", "CF201", "CF301", "AE201", "AE301", "EG101", "EG102"],
-    "Derecho": ["DE101", "DE201", "DE301", "AE101", "EG101", "EG102"],
-    "Psicología": ["PS101", "PS201", "PS301", "II201", "EG101", "EG102"],
-}
-
 
 class RepositorioCSV:
     """Gestiona la persistencia de estudiantes, cursos y matrículas UTP en archivos CSV."""
@@ -182,7 +173,7 @@ class RepositorioCSV:
         contador = 1
 
         for idx, est in enumerate(estudiantes):
-            pool = _CURSOS_POR_CARRERA[est.carrera]
+            pool = CURSOS_POR_CARRERA[est.carrera]
             cursos_elegidos = pool[:5]
             base = perfiles_base[idx % len(perfiles_base)]
 

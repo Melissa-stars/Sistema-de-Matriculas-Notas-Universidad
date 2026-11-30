@@ -81,6 +81,16 @@ CARRERA_A_FACULTAD: Final[dict[str, str]] = {
     for carrera in carreras
 }
 
+# Cursos publicados en el catálogo para cada carrera.
+CURSOS_POR_CARRERA: Final[dict[str, tuple[str, ...]]] = {
+    "Ingeniería de Sistemas e Informática": ("IS101", "IS201", "IS301", "IS401", "IS501", "II201", "EG101"),
+    "Ingeniería Industrial": ("II101", "II201", "II301", "II401", "IS101", "AE101", "EG102"),
+    "Administración de Empresas": ("AE101", "AE201", "AE301", "CF101", "II201", "EG101", "EG102"),
+    "Contabilidad": ("CF101", "CF201", "CF301", "AE201", "AE301", "EG101", "EG102"),
+    "Derecho": ("DE101", "DE201", "DE301", "AE101", "EG101", "EG102"),
+    "Psicología": ("PS101", "PS201", "PS301", "II201", "EG101", "EG102"),
+}
+
 CICLOS_ROMANOS: Final[dict[int, str]] = {
     1: "I",
     2: "II",
