@@ -27,6 +27,7 @@ from sistema_universitario.funcional.calculos import (
     calcular_promedio_vigesimal,
 )
 from sistema_universitario.funcional.reglas_peru import redondear_nota_peru
+from sistema_universitario.interfaz.arte import animacion_inicio
 from sistema_universitario.interfaz.estilos import (
     barra_horizontal,
     console,
@@ -42,6 +43,7 @@ from sistema_universitario.interfaz.estilos import (
     mostrar_error,
     mostrar_exito,
     mostrar_info,
+    mostrar_pie_acceso,
     mostrar_titulo_seccion,
     pausar,
     renderizar_menu_panel,
@@ -123,6 +125,7 @@ class MenuConsola:
     # ==================== FLUJO PRINCIPAL ====================
     def ejecutar(self) -> None:
         """Inicia la aplicación en la pantalla de acceso estudiantil."""
+        animacion_inicio(console)
         while True:
             if self.estudiante_actual is None:
                 continuar = self._pantalla_acceso()
@@ -156,6 +159,7 @@ class MenuConsola:
                 ("0", "Salir del Sistema", "Cerrar la aplicación"),
             ],
         )
+        mostrar_pie_acceso()
 
         opcion = Prompt.ask(
             "\n[bold bright_yellow]➤ Seleccione una opción[/bold bright_yellow]",

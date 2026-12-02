@@ -157,3 +157,18 @@ Para comprobar que toda la instalación, cálculos y análisis funcionan correct
 - **No subir la carpeta `.venv/`** al repositorio (ya está excluida en `.gitignore`); cada integrante debe crear su propio entorno virtual ejecutando los pasos de arriba.
 - Si borran o no descargan los archivos de `data/`, el sistema los regenera automáticamente al ejecutar `main.py`.
 - **Códigos UTP de ejemplo para probar al iniciar:** `U24201001` (Quinto Superior) o `U25201028` (alerta SAE / sustitutorio). También puedes consultar todos los códigos desde la opción **2. Directorio de Estudiantes** o registrar uno nuevo en la opción **3**.
+
+## Interfaz visual de consola
+
+El portal usa [Rich](https://github.com/Textualize/rich) para mostrar:
+
+- Logo **UTP+** en letras de bloque con degradado rojo institucional.
+- Ilustración de portada dibujada con medios bloques (`▀`) a partir de `assets/portada.png`.
+  Para usar tu propia imagen, reemplaza ese archivo por otro PNG (mejor con fondo transparente).
+  Requiere `pillow`; si no está instalado, el sistema funciona igual sin la imagen.
+- Tarjetas de resumen, barras de progreso (créditos, promedio, cursos aprobados) y un consejo
+  del reglamento en la pantalla de acceso.
+- Animación de carga al iniciar. Para desactivarla: variable de entorno `UTP_SIN_ANIMACION=1`.
+
+Para una mejor vista usa una terminal moderna con colores reales (Windows Terminal o la terminal
+de VS Code) y una ventana de al menos 100 columnas de ancho.

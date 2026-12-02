@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import os
+from datetime import datetime
 from typing import Any
 
 from rich import box
 from rich.align import Align
-from rich.console import Console
+from rich.console import Console, Group
 from rich.panel import Panel
 from rich.rule import Rule
 from rich.table import Table
@@ -21,9 +22,12 @@ from sistema_universitario.config import (
     SIGLAS_UNIVERSIDAD,
     UMBRAL_REDONDEO_APROBACION,
 )
+from sistema_universitario.interfaz.arte import cargar_portada, consejo_del_dia, logo_utp
 from sistema_universitario.modelos.estudiante import Estudiante
 
 console = Console()
+
+ROJO_UTP = "#D50032"
 
 
 def limpiar_pantalla() -> None:
@@ -37,27 +41,75 @@ def pausar() -> None:
     console.input("[dim]Presione [bold white]ENTER[/bold white] para continuar...[/dim]")
 
 
-def mostrar_banner_acceso(total_estudiantes: int, total_cursos: int) -> None:
-    """Renderiza el encabezado institucional serio de acceso al Portal del Estudiante UTP."""
-    titulo = Text()
-    titulo.append(f"  {SIGLAS_UNIVERSIDAD}+  ", style="bold white on #D50032")
-    titulo.append(f"  {NOMBRE_UNIVERSIDAD}\n", style="bold white")
-    titulo.append(
-        f"Portal del Estudiante — Sistema de Matrículas y Notas  |  {PERIODO_DESCRIPCION}",
-        style="bright_yellow",
+def _tarjeta(valor: str, etiqueta: str, color: str) -> Panel:
+    """Tarjeta pequeña con un indicador grande y su etiqueta."""
+    return Panel(
+        Group(
+            Align.center(f"[bold {color}]{valor}[/bold {color}]"),
+            Align.center(f"[dim]{etiqueta}[/dim]"),
+        ),
+        border_style=color,
+        box=box.ROUNDED,
+        padding=(0, 1),
     )
 
-    panel = Panel(
-        Align.center(titulo),
-        border_style="#D50032",
-        box=box.DOUBLE_EDGE,
-        padding=(1, 2),
-        subtitle=(
-            f"[dim]Pregrado • Escala Vigesimal (0-20) • Nota Aprobatoria: {NOTA_MINIMA_APROBATORIA} "
-            f"• {total_estudiantes} Estudiantes • {total_cursos} Cursos[/dim]"
-        ),
+
+def _fila_tarjetas(tarjetas: list[Panel]) -> Table:
+    grilla = Table.grid(expand=True, padding=(0, 1))
+    for _ in tarjetas:
+        grilla.add_column(ratio=1)
+    grilla.add_row(*tarjetas)
+    return grilla
+
+
+def mostrar_banner_acceso(total_estudiantes: int, total_cursos: int) -> None:
+    """Portada del Portal del Estudiante UTP: ilustración, logo en bloques y tarjetas de resumen."""
+    portada = cargar_portada(ancho=18) if console.width >= 90 else None
+
+    derecha = Group(
+        logo_utp(),
+        Text(),
+        Text(NOMBRE_UNIVERSIDAD, style="bold white"),
+        Text("Portal del Estudiante — Sistema de Matrículas y Notas", style="bright_yellow"),
+        Text(PERIODO_DESCRIPCION, style="dim"),
     )
-    console.print(panel)
+
+    contenido = Table.grid(padding=(0, 4))
+    if portada is not None:
+        contenido.add_column(no_wrap=True, vertical="middle")
+        contenido.add_column(vertical="middle")
+        contenido.add_row(portada, derecha)
+    else:
+        contenido.add_column()
+        contenido.add_row(derecha)
+
+    console.print(
+        Panel(
+            Align.center(contenido),
+            border_style=ROJO_UTP,
+            box=box.DOUBLE_EDGE,
+            padding=(0, 2),
+            subtitle="[dim]Pregrado • Escala Vigesimal (0-20)[/dim]",
+        )
+    )
+    console.print(
+        _fila_tarjetas(
+            [
+                _tarjeta(str(total_estudiantes), "Estudiantes", "cyan"),
+                _tarjeta(str(total_cursos), "Cursos", "magenta"),
+                _tarjeta(str(NOTA_MINIMA_APROBATORIA), "Nota mínima", "green"),
+                _tarjeta(str(MAX_CREDITOS_CICLO), "Máx. créditos", "yellow"),
+            ]
+        )
+    )
+
+
+def mostrar_pie_acceso() -> None:
+    """Línea final con la fecha/hora actual y un consejo del reglamento."""
+    ahora = datetime.now().strftime("%d/%m/%Y  %H:%M")
+    console.print()
+    console.print(Rule(f"[dim]{ahora}[/dim]", style="bright_black", align="right"))
+    console.print(f"[bold {ROJO_UTP}]✦ Consejo:[/bold {ROJO_UTP}] [white]{consejo_del_dia()}[/white]")
 
 
 def mostrar_banner_estudiante(
@@ -69,26 +121,35 @@ def mostrar_banner_estudiante(
     aprobados: int,
     total_evaluados: int,
 ) -> None:
-    """Renderiza la cabecera personal del estudiante conectado y sus indicadores académicos."""
-    titulo = Text()
-    titulo.append(f"  {SIGLAS_UNIVERSIDAD}+  ", style="bold white on #D50032")
-    titulo.append(f"  {NOMBRE_UNIVERSIDAD}\n", style="bold white")
-    titulo.append(
-        f"Estudiante: {estudiante.nombre_completo}  |  Código: {estudiante.codigo}\n",
-        style="bold bright_yellow",
-    )
-    titulo.append(
-        f"{estudiante.carrera}  •  Ciclo {estudiante.ciclo_romano}  •  "
+    """Cabecera personal del estudiante conectado con indicadores y barras de progreso."""
+    portada = cargar_portada(ancho=12) if console.width >= 90 else None
+
+    texto = Text()
+    texto.append(f" {SIGLAS_UNIVERSIDAD}+ ", style=f"bold white on {ROJO_UTP}")
+    texto.append(f"  {NOMBRE_UNIVERSIDAD}\n\n", style="bold white")
+    texto.append(f"{estudiante.nombre_completo}\n", style="bold bright_yellow")
+    texto.append(f"Código: {estudiante.codigo}\n", style="white")
+    texto.append(
+        f"{estudiante.carrera}  •  Ciclo {estudiante.ciclo_romano}\n"
         f"Campus {estudiante.sede}  •  {PERIODO_DESCRIPCION}",
-        style="white",
+        style="dim white",
     )
+
+    contenido = Table.grid(padding=(0, 3))
+    if portada is not None:
+        contenido.add_column(no_wrap=True, vertical="middle")
+        contenido.add_column(vertical="middle")
+        contenido.add_row(portada, texto)
+    else:
+        contenido.add_column()
+        contenido.add_row(texto)
 
     console.print(
         Panel(
-            Align.center(titulo),
-            border_style="#D50032",
+            Align.center(contenido),
+            border_style=ROJO_UTP,
             box=box.DOUBLE_EDGE,
-            padding=(1, 2),
+            padding=(0, 2),
             subtitle=(
                 f"[dim]Reglamento de Pregrado UTP • Escala Vigesimal (0-20) • "
                 f"Nota Mínima Aprobatoria: {NOTA_MINIMA_APROBATORIA}[/dim]"
@@ -97,44 +158,44 @@ def mostrar_banner_estudiante(
     )
 
     prom_txt = (
-        f"[bold gold1]{promedio_ponderado:.2f} / 20[/bold gold1]"
-        if promedio_ponderado is not None
-        else "[dim]Sin notas[/dim]"
+        f"{promedio_ponderado:.2f} / 20" if promedio_ponderado is not None else "Sin notas"
     )
     puesto_txt = f"#{puesto_utp} • {merito}" if puesto_utp is not None else merito
 
-    grilla_kpi = Table.grid(expand=True, padding=(0, 1))
-    for _ in range(4):
-        grilla_kpi.add_column(ratio=1)
-    grilla_kpi.add_row(
-        Panel(
-            Align.center(
-                f"[bold cyan]{creditos} / {MAX_CREDITOS_CICLO}[/bold cyan]\n"
-                "[dim]Créditos Ciclo[/dim]"
-            ),
-            border_style="cyan",
-            box=box.ROUNDED,
-        ),
-        Panel(
-            Align.center(f"{prom_txt}\n[dim]Prom. Ponderado[/dim]"),
-            border_style="yellow",
-            box=box.ROUNDED,
-        ),
-        Panel(
-            Align.center(f"[bold magenta]{puesto_txt}[/bold magenta]\n[dim]Orden de Mérito[/dim]"),
-            border_style="magenta",
-            box=box.ROUNDED,
-        ),
-        Panel(
-            Align.center(
-                f"[bold green]{aprobados} / {total_evaluados}[/bold green]\n"
-                "[dim]Cursos Aprobados[/dim]"
-            ),
-            border_style="green",
-            box=box.ROUNDED,
-        ),
+    console.print(
+        _fila_tarjetas(
+            [
+                _tarjeta(f"{creditos} / {MAX_CREDITOS_CICLO}", "Créditos Ciclo", "cyan"),
+                _tarjeta(prom_txt, "Prom. Ponderado", "yellow"),
+                _tarjeta(puesto_txt, "Orden de Mérito", "magenta"),
+                _tarjeta(f"{aprobados} / {total_evaluados}", "Cursos Aprobados", "green"),
+            ]
+        )
     )
-    console.print(grilla_kpi)
+
+    barras = Table.grid(padding=(0, 2))
+    barras.add_column(style="dim", no_wrap=True)
+    barras.add_column()
+    barras.add_column(justify="right", style="bold white", no_wrap=True)
+    barras.add_row(
+        "Créditos matriculados",
+        barra_horizontal(creditos, MAX_CREDITOS_CICLO, 30, "cyan"),
+        f"{creditos}/{MAX_CREDITOS_CICLO}",
+    )
+    if promedio_ponderado is not None:
+        color = "green" if promedio_ponderado >= 16 else "yellow" if promedio_ponderado >= 12 else "red"
+        barras.add_row(
+            "Promedio ponderado",
+            barra_horizontal(promedio_ponderado, 20, 30, color),
+            f"{promedio_ponderado:.2f}",
+        )
+    if total_evaluados > 0:
+        barras.add_row(
+            "Cursos aprobados",
+            barra_horizontal(aprobados, total_evaluados, 30, "green"),
+            f"{aprobados}/{total_evaluados}",
+        )
+    console.print(Align.center(barras))
 
 
 def mostrar_titulo_seccion(titulo: str, subtitulo: str = "") -> None:
@@ -257,15 +318,16 @@ def crear_tabla_estandar(titulo: str, columnas: list[tuple[str, str, str]]) -> T
 
 
 def renderizar_menu_panel(titulo: str, opciones: list[tuple[str, str, str]]) -> None:
-    """Dibuja un menú sobrio y legible dentro de un Panel Rich."""
+    """Dibuja un menú con insignias numeradas de color dentro de un Panel Rich."""
     tabla = Table(box=None, show_header=False, padding=(0, 2), expand=True)
-    tabla.add_column("Opción", width=6, justify="center")
-    tabla.add_column("Sección", width=34)
+    tabla.add_column("Opción", width=5, justify="center", no_wrap=True)
+    tabla.add_column("Sección", width=36)
     tabla.add_column("Descripción")
 
     for clave, nombre, desc in opciones:
+        estilo = "bold white on grey37" if clave == "0" else f"bold white on {ROJO_UTP}"
         tabla.add_row(
-            f"[bold bright_yellow]{clave}[/bold bright_yellow]",
+            Text(f" {clave} ", style=estilo),
             f"[bold white]{nombre}[/bold white]",
             f"[dim]{desc}[/dim]",
         )
@@ -273,10 +335,11 @@ def renderizar_menu_panel(titulo: str, opciones: list[tuple[str, str, str]]) -> 
     console.print(
         Panel(
             tabla,
-            title=f"[bold #D50032]●[/bold #D50032] [bold white]{titulo}[/bold white]",
+            title=f"[bold {ROJO_UTP}]●[/bold {ROJO_UTP}] [bold white]{titulo}[/bold white]",
+            subtitle="[dim]Escribe el número de la opción y presiona ENTER[/dim]",
             border_style="bright_black",
             box=box.ROUNDED,
-            padding=(1, 1),
+            padding=(0, 1),
         )
     )
 
